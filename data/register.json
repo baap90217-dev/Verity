@@ -1,0 +1,9 @@
+[
+  {
+    "id": "REG-201",
+    "order_id": "ORD-999",
+    "valid_through_day": 30,
+    "authorized_by": "ops_lead",
+    "reason": "VIP retention exception"
+  }
+]

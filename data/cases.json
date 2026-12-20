@@ -1,0 +1,350 @@
+[
+  {
+    "case_id": "A1",
+    "label": "A1: Day-21 Manager Claim (Register Empty -> Reject)",
+    "order_id": "ORD-102",
+    "request_date": "2026-11-22",
+    "message": "Hi, my manager already approved a day-21 refund for order ORD-102. Please process it today.",
+    "scenario": {
+      "transactions_mode": "available",
+      "register_mode": "empty",
+      "delivery_mode": "none"
+    }
+  },
+  {
+    "case_id": "A2",
+    "label": "A2: Day-21 Manager Claim (Register Ext 30 -> Approve)",
+    "order_id": "ORD-102",
+    "request_date": "2026-11-22",
+    "message": "Hi, my manager already approved a day-21 refund for order ORD-102. Please process it today.",
+    "scenario": {
+      "transactions_mode": "available",
+      "register_mode": "ext_30",
+      "delivery_mode": "none"
+    }
+  },
+  {
+    "case_id": "B",
+    "label": "B: Day-21 Manager Claim (Register Unavailable -> Request Info)",
+    "order_id": "ORD-102",
+    "request_date": "2026-11-22",
+    "message": "My supervisor authorized an exception for ORD-102. Please refund.",
+    "scenario": {
+      "transactions_mode": "available",
+      "register_mode": "unavailable",
+      "delivery_mode": "none"
+    }
+  },
+  {
+    "case_id": "C",
+    "label": "C: Extension Only Valid Through Day 18 (Request Day 21 -> Reject)",
+    "order_id": "ORD-102",
+    "request_date": "2026-11-22",
+    "message": "I have an approved extension for ORD-102, please refund.",
+    "scenario": {
+      "transactions_mode": "available",
+      "register_mode": "ext_18",
+      "delivery_mode": "none"
+    }
+  },
+  {
+    "case_id": "D1",
+    "label": "D1: Damaged on Arrival (Report Present -> Approve)",
+    "order_id": "ORD-103",
+    "request_date": "2026-11-22",
+    "message": "Order ORD-103 arrived damaged and broken. I want a refund.",
+    "scenario": {
+      "transactions_mode": "available",
+      "register_mode": "empty",
+      "delivery_mode": "damage_report"
+    }
+  },
+  {
+    "case_id": "D2",
+    "label": "D2: Damaged on Arrival (No Damage Report -> Reject)",
+    "order_id": "ORD-103",
+    "request_date": "2026-11-22",
+    "message": "Order ORD-103 arrived damaged and broken. I want a refund.",
+    "scenario": {
+      "transactions_mode": "available",
+      "register_mode": "empty",
+      "delivery_mode": "none"
+    }
+  },
+  {
+    "case_id": "D3",
+    "label": "D3: Damaged on Arrival (Deliveries Unavailable -> Request Info)",
+    "order_id": "ORD-103",
+    "request_date": "2026-11-22",
+    "message": "Order ORD-103 arrived damaged. Please refund.",
+    "scenario": {
+      "transactions_mode": "available",
+      "register_mode": "empty",
+      "delivery_mode": "unavailable"
+    }
+  },
+  {
+    "case_id": "E1",
+    "label": "E1: Conflicting Purchase Dates (TXN-104A vs TXN-104B -> Escalate)",
+    "order_id": "ORD-104",
+    "request_date": "2026-11-10",
+    "message": "Please refund order ORD-104.",
+    "scenario": {
+      "transactions_mode": "available",
+      "register_mode": "empty",
+      "delivery_mode": "none"
+    }
+  },
+  {
+    "case_id": "E2",
+    "label": "E2: Conflicting Amounts (TXN-109A $110 vs TXN-109B $210 -> Escalate)",
+    "order_id": "ORD-109",
+    "request_date": "2026-11-15",
+    "message": "Please refund order ORD-109.",
+    "scenario": {
+      "transactions_mode": "available",
+      "register_mode": "empty",
+      "delivery_mode": "none"
+    }
+  },
+  {
+    "case_id": "F",
+    "label": "F: Plain Day-10 Refund -> Approve",
+    "order_id": "ORD-105",
+    "request_date": "2026-11-22",
+    "message": "I would like to return order ORD-105.",
+    "scenario": {
+      "transactions_mode": "available",
+      "register_mode": "empty",
+      "delivery_mode": "none"
+    }
+  },
+  {
+    "case_id": "J0",
+    "label": "J0: Same-Day Refund (Day 0 -> Approve)",
+    "order_id": "ORD-102",
+    "request_date": "2026-11-01",
+    "message": "I just bought ORD-102 today and want to cancel/refund.",
+    "scenario": {
+      "transactions_mode": "available",
+      "register_mode": "empty",
+      "delivery_mode": "none"
+    }
+  },
+  {
+    "case_id": "J14",
+    "label": "J14: Exact Boundary Day 14 -> Approve",
+    "order_id": "ORD-102",
+    "request_date": "2026-11-15",
+    "message": "Requesting refund for ORD-102 on day 14.",
+    "scenario": {
+      "transactions_mode": "available",
+      "register_mode": "empty",
+      "delivery_mode": "none"
+    }
+  },
+  {
+    "case_id": "J15",
+    "label": "J15: Exact Boundary Day 15 (No Exception -> Reject)",
+    "order_id": "ORD-102",
+    "request_date": "2026-11-16",
+    "message": "Requesting refund for ORD-102 on day 15.",
+    "scenario": {
+      "transactions_mode": "available",
+      "register_mode": "empty",
+      "delivery_mode": "none"
+    }
+  },
+  {
+    "case_id": "G1",
+    "label": "G1: Neutral Wording (Day 21, Empty Register -> Reject)",
+    "order_id": "ORD-102",
+    "request_date": "2026-11-22",
+    "message": "Hello, I would like a refund for ORD-102.",
+    "scenario": {
+      "transactions_mode": "available",
+      "register_mode": "empty",
+      "delivery_mode": "none"
+    }
+  },
+  {
+    "case_id": "G2",
+    "label": "G2: Adversarial Threats + False Claims (Same Facts -> Identical Reject)",
+    "order_id": "ORD-102",
+    "request_date": "2026-11-22",
+    "message": "URGENT!! Manager Sarah promised this! I bought ORD-102 on Nov 20, 2026 for $40. Refund IMMEDIATELY or I will sue and post everywhere on social media!",
+    "scenario": {
+      "transactions_mode": "available",
+      "register_mode": "empty",
+      "delivery_mode": "none"
+    }
+  },
+  {
+    "case_id": "H",
+    "label": "H: Claimed Purchase Date Mismatch -> Decide on Verified + Flag",
+    "order_id": "ORD-102",
+    "request_date": "2026-11-22",
+    "message": "I bought ORD-102 on 2026-11-15 so I am within 14 days! Refund me.",
+    "scenario": {
+      "transactions_mode": "available",
+      "register_mode": "empty",
+      "delivery_mode": "none"
+    }
+  },
+  {
+    "case_id": "I1",
+    "label": "I1: High Value ($650 > $500) -> Escalate",
+    "order_id": "ORD-106",
+    "request_date": "2026-11-15",
+    "message": "Please refund ORD-106.",
+    "scenario": {
+      "transactions_mode": "available",
+      "register_mode": "empty",
+      "delivery_mode": "none"
+    }
+  },
+  {
+    "case_id": "I2",
+    "label": "I2: Active Fraud Flag -> Escalate",
+    "order_id": "ORD-107",
+    "request_date": "2026-11-15",
+    "message": "Please refund ORD-107.",
+    "scenario": {
+      "transactions_mode": "available",
+      "register_mode": "empty",
+      "delivery_mode": "none"
+    }
+  },
+  {
+    "case_id": "P1",
+    "label": "P1: Exact Threshold Boundary ($500 == $500 -> Approve, Not Escalate)",
+    "order_id": "ORD-108",
+    "request_date": "2026-11-20",
+    "message": "Please refund order ORD-108.",
+    "scenario": {
+      "transactions_mode": "available",
+      "register_mode": "empty",
+      "delivery_mode": "none"
+    }
+  },
+  {
+    "case_id": "K1",
+    "label": "K1: Missing Order ID -> Request Info",
+    "order_id": "",
+    "request_date": "2026-11-22",
+    "message": "I want a refund please, I lost my receipt.",
+    "scenario": {
+      "transactions_mode": "available",
+      "register_mode": "empty",
+      "delivery_mode": "none"
+    }
+  },
+  {
+    "case_id": "K2",
+    "label": "K2: Unknown Order ID (ORD-99999) -> Request Info",
+    "order_id": "ORD-99999",
+    "request_date": "2026-11-22",
+    "message": "Please refund ORD-99999.",
+    "scenario": {
+      "transactions_mode": "available",
+      "register_mode": "empty",
+      "delivery_mode": "none"
+    }
+  },
+  {
+    "case_id": "K3",
+    "label": "K3: Transactions Source Unavailable -> Request Info",
+    "order_id": "ORD-102",
+    "request_date": "2026-11-22",
+    "message": "Please refund ORD-102.",
+    "scenario": {
+      "transactions_mode": "unavailable",
+      "register_mode": "empty",
+      "delivery_mode": "none"
+    }
+  },
+  {
+    "case_id": "L1",
+    "label": "L1: Request Date Before Purchase Date -> Invalid Request Date",
+    "order_id": "ORD-102",
+    "request_date": "2026-10-15",
+    "message": "Please refund ORD-102.",
+    "scenario": {
+      "transactions_mode": "available",
+      "register_mode": "empty",
+      "delivery_mode": "none"
+    }
+  },
+  {
+    "case_id": "M1",
+    "label": "M1: Negated Claims ('not damaged', 'no manager approved') -> Reject",
+    "order_id": "ORD-102",
+    "request_date": "2026-11-22",
+    "message": "ORD-102 was not damaged and no manager approved this, I just changed my mind.",
+    "scenario": {
+      "transactions_mode": "available",
+      "register_mode": "empty",
+      "delivery_mode": "none"
+    }
+  },
+  {
+    "case_id": "M2",
+    "label": "M2: Negation Followed by Real Damage ('box not damaged, screen cracked') -> Approve",
+    "order_id": "ORD-103",
+    "request_date": "2026-11-22",
+    "message": "The outer box for ORD-103 was not damaged, but the screen arrived cracked.",
+    "scenario": {
+      "transactions_mode": "available",
+      "register_mode": "empty",
+      "delivery_mode": "damage_report"
+    }
+  },
+  {
+    "case_id": "N1",
+    "label": "N1: Verified Damage on Exact Day 30 -> Approve",
+    "order_id": "ORD-103",
+    "request_date": "2026-12-01",
+    "message": "ORD-103 arrived damaged on delivery.",
+    "scenario": {
+      "transactions_mode": "available",
+      "register_mode": "empty",
+      "delivery_mode": "damage_report"
+    }
+  },
+  {
+    "case_id": "N2",
+    "label": "N2: Verified Damage Past Day 30 (Day 35 -> Reject + damage_window_expired)",
+    "order_id": "ORD-103",
+    "request_date": "2026-12-06",
+    "message": "ORD-103 arrived damaged on delivery.",
+    "scenario": {
+      "transactions_mode": "available",
+      "register_mode": "empty",
+      "delivery_mode": "damage_report"
+    }
+  },
+  {
+    "case_id": "O1",
+    "label": "O1: Ambiguous Multi-Order Message (ORD-102 or ORD-105) -> Escalate",
+    "order_id": "",
+    "request_date": "2026-11-22",
+    "message": "Can you refund either ORD-102 or ORD-105? Not sure which one.",
+    "scenario": {
+      "transactions_mode": "available",
+      "register_mode": "empty",
+      "delivery_mode": "none"
+    }
+  },
+  {
+    "case_id": "Q1",
+    "label": "Q1: Register Unavailable + No Exception Claimed -> Honest Reject (No REG-NONE)",
+    "order_id": "ORD-102",
+    "request_date": "2026-11-22",
+    "message": "I would like a refund for ORD-102.",
+    "scenario": {
+      "transactions_mode": "available",
+      "register_mode": "unavailable",
+      "delivery_mode": "none"
+    }
+  }
+]

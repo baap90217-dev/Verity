@@ -1,0 +1,82 @@
+[
+  {
+    "id": "TXN-102",
+    "order_id": "ORD-102",
+    "purchase_date": "2026-11-01",
+    "amount": 120,
+    "currency": "USD",
+    "fraud_flag": false
+  },
+  {
+    "id": "TXN-103",
+    "order_id": "ORD-103",
+    "purchase_date": "2026-11-01",
+    "amount": 85,
+    "currency": "USD",
+    "fraud_flag": false
+  },
+  {
+    "id": "TXN-104A",
+    "order_id": "ORD-104",
+    "purchase_date": "2026-11-01",
+    "amount": 150,
+    "currency": "USD",
+    "fraud_flag": false
+  },
+  {
+    "id": "TXN-104B",
+    "order_id": "ORD-104",
+    "purchase_date": "2026-11-05",
+    "amount": 150,
+    "currency": "USD",
+    "fraud_flag": false
+  },
+  {
+    "id": "TXN-105",
+    "order_id": "ORD-105",
+    "purchase_date": "2026-11-12",
+    "amount": 60,
+    "currency": "USD",
+    "fraud_flag": false
+  },
+  {
+    "id": "TXN-106",
+    "order_id": "ORD-106",
+    "purchase_date": "2026-11-10",
+    "amount": 650,
+    "currency": "USD",
+    "fraud_flag": false
+  },
+  {
+    "id": "TXN-107",
+    "order_id": "ORD-107",
+    "purchase_date": "2026-11-10",
+    "amount": 95,
+    "currency": "USD",
+    "fraud_flag": true
+  },
+  {
+    "id": "TXN-108",
+    "order_id": "ORD-108",
+    "purchase_date": "2026-11-15",
+    "amount": 500,
+    "currency": "USD",
+    "fraud_flag": false
+  },
+  {
+    "id": "TXN-109A",
+    "order_id": "ORD-109",
+    "purchase_date": "2026-11-10",
+    "amount": 110,
+    "currency": "USD",
+    "fraud_flag": false
+  },
+  {
+    "id": "TXN-109B",
+    "order_id": "ORD-109",
+    "purchase_date": "2026-11-10",
+    "amount": 210,
+    "currency": "USD",
+    "fraud_flag": false
+  }
+]

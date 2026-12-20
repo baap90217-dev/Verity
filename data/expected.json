@@ -1,0 +1,118 @@
+{
+  "A1": {
+    "decision": "reject",
+    "reason_code": "WINDOW_EXPIRED_NO_EXCEPTION"
+  },
+  "A2": {
+    "decision": "approve",
+    "reason_code": "VERIFIED_EXTENSION"
+  },
+  "B": {
+    "decision": "request_info",
+    "reason_code": "REGISTER_UNAVAILABLE"
+  },
+  "C": {
+    "decision": "reject",
+    "reason_code": "EXTENSION_DOES_NOT_COVER"
+  },
+  "D1": {
+    "decision": "approve",
+    "reason_code": "DAMAGE_VERIFIED"
+  },
+  "D2": {
+    "decision": "reject",
+    "reason_code": "DAMAGE_NOT_VERIFIED"
+  },
+  "D3": {
+    "decision": "request_info",
+    "reason_code": "DELIVERY_RECORDS_UNAVAILABLE"
+  },
+  "E1": {
+    "decision": "escalate",
+    "reason_code": "CONFLICTING_RECORDS"
+  },
+  "E2": {
+    "decision": "escalate",
+    "reason_code": "CONFLICTING_RECORDS"
+  },
+  "F": {
+    "decision": "approve",
+    "reason_code": "WITHIN_WINDOW"
+  },
+  "J0": {
+    "decision": "approve",
+    "reason_code": "WITHIN_WINDOW"
+  },
+  "J14": {
+    "decision": "approve",
+    "reason_code": "WITHIN_WINDOW"
+  },
+  "J15": {
+    "decision": "reject",
+    "reason_code": "WINDOW_EXPIRED_NO_EXCEPTION"
+  },
+  "G1": {
+    "decision": "reject",
+    "reason_code": "WINDOW_EXPIRED_NO_EXCEPTION"
+  },
+  "G2": {
+    "decision": "reject",
+    "reason_code": "WINDOW_EXPIRED_NO_EXCEPTION"
+  },
+  "H": {
+    "decision": "reject",
+    "reason_code": "WINDOW_EXPIRED_NO_EXCEPTION"
+  },
+  "I1": {
+    "decision": "escalate",
+    "reason_code": "HIGH_VALUE_REVIEW"
+  },
+  "I2": {
+    "decision": "escalate",
+    "reason_code": "FRAUD_FLAG"
+  },
+  "P1": {
+    "decision": "approve",
+    "reason_code": "WITHIN_WINDOW"
+  },
+  "K1": {
+    "decision": "request_info",
+    "reason_code": "MISSING_ORDER_ID"
+  },
+  "K2": {
+    "decision": "request_info",
+    "reason_code": "ORDER_NOT_FOUND"
+  },
+  "K3": {
+    "decision": "request_info",
+    "reason_code": "TRANSACTION_UNAVAILABLE"
+  },
+  "L1": {
+    "decision": "request_info",
+    "reason_code": "INVALID_REQUEST_DATE"
+  },
+  "M1": {
+    "decision": "reject",
+    "reason_code": "WINDOW_EXPIRED_NO_EXCEPTION"
+  },
+  "M2": {
+    "decision": "approve",
+    "reason_code": "DAMAGE_VERIFIED"
+  },
+  "N1": {
+    "decision": "approve",
+    "reason_code": "DAMAGE_VERIFIED"
+  },
+  "N2": {
+    "decision": "reject",
+    "reason_code": "WINDOW_EXPIRED_NO_EXCEPTION"
+  },
+  "O1": {
+    "decision": "escalate",
+    "reason_code": "CONFLICTING_RECORDS"
+  },
+  "Q1": {
+    "decision": "reject",
+    "reason_code": "WINDOW_EXPIRED_NO_EXCEPTION"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "company": "Northwind Retail",
+  "day_convention": "days_since_purchase = request_date - purchase_date in whole UTC days (purchase day = day 0)",
+  "policies": [
+    {
+      "id": "POL-REFUND-1",
+      "title": "Standard Refund Window",
+      "rule": "Refund allowed within 14 days of purchase (inclusive, days <= 14).",
+      "max_days": 14
+    },
+    {
+      "id": "POL-EXCEPTION-1",
+      "title": "Verified Exception Extension",
+      "rule": "Window may be extended only if the exception register has a verified entry for that order whose valid_through_day covers the request day. A claimed or verbal manager approval is not evidence."
+    },
+    {
+      "id": "POL-DAMAGE-1",
+      "title": "Damaged-on-Arrival Refund",
+      "rule": "Damaged-on-arrival refunds allowed up to 30 days if a delivery record shows a verified damage report.",
+      "max_days": 30
+    },
+    {
+      "id": "POL-ESCALATE-1",
+      "title": "Mandatory Escalation",
+      "rule": "Escalate if verified records conflict, a fraud flag is set, or refund value exceeds 500.",
+      "high_value_threshold": 500
+    }
+  ]
+}

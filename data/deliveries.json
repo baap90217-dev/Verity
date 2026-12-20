@@ -1,0 +1,16 @@
+[
+  {
+    "id": "DEL-103",
+    "order_id": "ORD-103",
+    "delivered_date": "2026-11-04",
+    "damage_report": true,
+    "notes": "Carrier logged crushed corner on delivery."
+  },
+  {
+    "id": "DEL-102",
+    "order_id": "ORD-102",
+    "delivered_date": "2026-11-03",
+    "damage_report": false,
+    "notes": "Delivered intact, signed by recipient."
+  }
+]
