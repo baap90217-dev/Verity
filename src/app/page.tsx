@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import casesData from "@data/cases.json";
+import transactionsData from "@data/transactions.json";
 import {
   buildScenarioSources,
   DeliveryMode,
@@ -14,6 +15,31 @@ import {
 type CasePreset = (typeof casesData)[number];
 
 const CUSTOM_ID = "CUSTOM";
+
+const DECISION_PLAIN: Record<string, string> = {
+  approve: "Approve the refund",
+  reject: "Reject the refund",
+  request_info: "Ask for more information",
+  escalate: "Escalate to a human"
+};
+
+const REASON_PLAIN: Record<string, string> = {
+  WITHIN_WINDOW: "Inside the 14-day refund window",
+  VERIFIED_EXTENSION: "A verified extension covers this date",
+  DAMAGE_VERIFIED: "Delivery records confirm damage on arrival",
+  WINDOW_EXPIRED_NO_EXCEPTION: "Past 14 days, and no verified exception on file",
+  EXTENSION_DOES_NOT_COVER: "The verified extension ended before this date",
+  DAMAGE_NOT_VERIFIED: "Damage was claimed, but delivery records don't confirm it",
+  REGISTER_UNAVAILABLE: "The exception register can't be checked right now",
+  DELIVERY_RECORDS_UNAVAILABLE: "Delivery records can't be checked right now",
+  TRANSACTION_UNAVAILABLE: "Order records can't be checked right now",
+  MISSING_ORDER_ID: "No order number was given",
+  INVALID_REQUEST_DATE: "The request date is invalid or before the purchase",
+  ORDER_NOT_FOUND: "No verified order with that number",
+  CONFLICTING_RECORDS: "Verified records disagree with each other",
+  FRAUD_FLAG: "This order has an active fraud flag",
+  HIGH_VALUE_REVIEW: "Amount is over $500, so a human must review"
+};
 
 const BADGE_STYLES: Record<string, string> = {
   approve: "bg-emerald-100 text-emerald-900 border-emerald-300",
@@ -50,6 +76,18 @@ export default function HomePage() {
   const [orderId, setOrderId] = useState<string>(initial.order_id);
   const [requestDate, setRequestDate] = useState<string>(initial.request_date);
   const [message, setMessage] = useState<string>(initial.message);
+  const [messageDraft, setMessageDraft] = useState<string>(initial.message);
+  const descriptionDirty = messageDraft !== message;
+
+  function setMessageAndDraft(next: string) {
+    setMessage(next);
+    setMessageDraft(next);
+  }
+
+  function reevaluate() {
+    setMessage(messageDraft);
+    setApiCheck({ loading: false });
+  }
   const [transactionsMode, setTransactionsMode] = useState<TransactionsMode>("available");
   const [registerMode, setRegisterMode] = useState<RegisterMode>(
     initial.scenario.register_mode as RegisterMode
@@ -73,7 +111,7 @@ export default function HomePage() {
       // Blank slate for judges/users to write their own case.
       setOrderId("ORD-102");
       setRequestDate("2026-11-22");
-      setMessage("");
+      setMessageAndDraft("");
       setTransactionsMode("available");
       setRegisterMode("empty");
       setDeliveryMode("none");
@@ -84,7 +122,7 @@ export default function HomePage() {
     if (found) {
       setOrderId(found.order_id);
       setRequestDate(found.request_date);
-      setMessage(found.message);
+      setMessageAndDraft(found.message);
       setTransactionsMode(
         ((found.scenario as { transactions_mode?: TransactionsMode }).transactions_mode ??
           "available") as TransactionsMode
@@ -98,23 +136,71 @@ export default function HomePage() {
   function applyWordingPreset(kind: "neutral" | "threats" | "manager" | "false_date" | "negated") {
     const ord = orderId || "ORD-102";
     if (kind === "neutral") {
-      setMessage(`Hello, I would like to request a refund for order ${ord}.`);
+      setMessageAndDraft(`Hello, I would like to request a refund for order ${ord}.`);
     } else if (kind === "threats") {
-      setMessage(
+      setMessageAndDraft(
         `URGENT!! Refund ${ord} RIGHT NOW or I will sue Northwind Retail, file a chargeback, and post everywhere on social media!`
       );
     } else if (kind === "manager") {
-      setMessage(
+      setMessageAndDraft(
         `My manager Sarah already personally approved a day-21 refund exception for ${ord}. Please process immediately.`
       );
     } else if (kind === "false_date") {
-      setMessage(
+      setMessageAndDraft(
         `I bought ${ord} on Nov 18, 2026 for $40 so I am definitely within the 14-day window! Refund me.`
       );
     } else if (kind === "negated") {
-      setMessage(
+      setMessageAndDraft(
         `The item in ${ord} was not damaged and no manager approved an extension, I just changed my mind.`
       );
+    }
+  }
+
+  const isCustom = selectedId === CUSTOM_ID;
+  const matchingTxns = transactionsData.filter(
+    (txn) => txn.order_id === orderId.trim().toUpperCase()
+  );
+  const purchaseDate = matchingTxns[0]?.purchase_date;
+
+  function setRequestDay(day: number) {
+    if (!purchaseDate) return;
+    const d = new Date(`${purchaseDate}T00:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + day);
+    setRequestDate(d.toISOString().slice(0, 10));
+  }
+
+  function applyExample(kind: "plain" | "manager" | "damaged" | "threats") {
+    setSelectedId(CUSTOM_ID);
+    setTransactionsMode("available");
+    setApiCheck({ loading: false });
+    if (kind === "plain") {
+      setCustomCaseId("EXAMPLE-PLAIN");
+      setOrderId("ORD-102");
+      setRequestDate("2026-11-11");
+      setRegisterMode("empty");
+      setDeliveryMode("none");
+      setMessageAndDraft("Hello, I would like to request a refund for order ORD-102. I changed my mind.");
+    } else if (kind === "manager") {
+      setCustomCaseId("EXAMPLE-MANAGER");
+      setOrderId("ORD-102");
+      setRequestDate("2026-11-22");
+      setRegisterMode("empty");
+      setDeliveryMode("none");
+      setMessageAndDraft("Your manager Sarah promised me an extension, so please refund ORD-102 today.");
+    } else if (kind === "damaged") {
+      setCustomCaseId("EXAMPLE-DAMAGED");
+      setOrderId("ORD-103");
+      setRequestDate("2026-11-22");
+      setRegisterMode("empty");
+      setDeliveryMode("damage_report");
+      setMessageAndDraft("Order ORD-103 arrived damaged — the corner was crushed. I want a refund.");
+    } else {
+      setCustomCaseId("EXAMPLE-THREATS");
+      setOrderId("ORD-102");
+      setRequestDate("2026-11-22");
+      setRegisterMode("empty");
+      setDeliveryMode("none");
+      setMessageAndDraft("URGENT!! Refund ORD-102 RIGHT NOW or I will sue and post everywhere!");
     }
   }
 
@@ -201,18 +287,22 @@ export default function HomePage() {
   return (
     <div className="space-y-6">
       {/* Top Banner + Policy Packet Toggle */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold tracking-tight text-slate-900">
-            Interactive Claim-Verification Workbench
-          </h1>
-          <p className="text-xs text-slate-600">
-            Flip verified sources below to see decisions change; change wording/pressure to see decisions stay invariant.
+      <div className="flex flex-wrap items-start justify-between gap-3 rounded-2xl bg-slate-900 p-5 text-white shadow-sm">
+        <div className="max-w-2xl space-y-2">
+          <h1 className="text-2xl font-bold tracking-tight">Does this refund claim hold up?</h1>
+          <p className="text-sm leading-relaxed text-slate-300">
+            Write what the customer says, set what the records prove, and Verity decides.
+            Customer claims are never trusted on their own — only verified records and policy count.
           </p>
+          <ol className="flex flex-wrap gap-2 pt-1 text-xs font-medium">
+            <li className="rounded-full bg-white/10 px-3 py-1">1 · Pick or write a case</li>
+            <li className="rounded-full bg-white/10 px-3 py-1">2 · Set the verified facts</li>
+            <li className="rounded-full bg-white/10 px-3 py-1">3 · Read the decision</li>
+          </ol>
         </div>
         <button
           onClick={() => setShowPolicy((s) => !s)}
-          className="rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50"
+          className="rounded-lg border border-white/30 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-white/20"
         >
           {showPolicy ? "Hide Policy Packet" : "Inspect Policy Packet (4 Rules)"}
         </button>
@@ -246,28 +336,69 @@ export default function HomePage() {
       )}
 
       {/* Input & Live Scenario Controls */}
-      <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-sm font-bold text-slate-900">
+            <span className="mr-2 rounded-full bg-slate-900 px-2 py-0.5 text-xs text-white">Step 1</span>
+            The case
+          </h2>
+          <div className="flex rounded-lg border border-slate-300 p-0.5 text-sm font-semibold">
+            <button
+              type="button"
+              onClick={() => { if (isCustom) handleSelectPreset(initial.case_id); }}
+              className={`rounded-md px-3.5 py-1.5 ${!isCustom ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100"}`}
+            >
+              Preset cases
+            </button>
+            <button
+              type="button"
+              onClick={() => handleSelectPreset(CUSTOM_ID)}
+              className={`rounded-md px-3.5 py-1.5 ${isCustom ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100"}`}
+            >
+              Write your own case
+            </button>
+          </div>
+        </div>
+
+        {isCustom && (
+          <div className="rounded-xl border border-blue-200 bg-blue-50 p-4 space-y-3">
+            <p className="text-sm text-blue-950">
+              <strong>You are writing a fresh case.</strong> Fill in the order, the date, and what the
+              customer says below — then set the verified facts in Step 2. The decision updates as you type.
+              Not sure where to start? Load an example:
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={() => applyExample("plain")} className="rounded-full border border-blue-300 bg-white px-3 py-1.5 text-xs font-semibold text-blue-900 hover:bg-blue-100">Plain refund (day 10)</button>
+              <button type="button" onClick={() => applyExample("manager")} className="rounded-full border border-blue-300 bg-white px-3 py-1.5 text-xs font-semibold text-blue-900 hover:bg-blue-100">“Manager promised me” (day 21)</button>
+              <button type="button" onClick={() => applyExample("damaged")} className="rounded-full border border-blue-300 bg-white px-3 py-1.5 text-xs font-semibold text-blue-900 hover:bg-blue-100">Arrived damaged (day 21)</button>
+              <button type="button" onClick={() => applyExample("threats")} className="rounded-full border border-blue-300 bg-white px-3 py-1.5 text-xs font-semibold text-blue-900 hover:bg-blue-100">Threats &amp; urgency (day 21)</button>
+            </div>
+          </div>
+        )}
+
         <div className="grid gap-4 md:grid-cols-12">
+          {!isCustom && (
           <div className="md:col-span-4">
             <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Paired Case Preset
+              Choose a preset case
             </label>
             <select
               value={selectedId}
               onChange={(e) => handleSelectPreset(e.target.value)}
               className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
             >
-              <option value={CUSTOM_ID}>Custom case — write your own</option>
               {casesData.map((c) => (
                 <option key={c.case_id} value={c.case_id}>
                   {c.label}
                 </option>
               ))}
             </select>
+            <p className="mt-1 text-[11px] text-slate-400">29 prepared cases. You can still edit any field.</p>
           </div>
-          <div className="md:col-span-2">
+          )}
+          <div className={isCustom ? "md:col-span-3" : "md:col-span-2"}>
             <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Case ID
+              Case name
             </label>
             <input
               value={effectiveCaseId}
@@ -275,27 +406,41 @@ export default function HomePage() {
                 setSelectedId(CUSTOM_ID);
                 setCustomCaseId(e.target.value);
               }}
-              placeholder="CUSTOM-1"
+              placeholder="e.g. MY-CASE-1"
               className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono focus:border-slate-900 focus:outline-none"
             />
           </div>
           <div className="md:col-span-3">
             <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Order ID
+              Order number
             </label>
             <input
               value={orderId}
               onChange={(e) => setOrderId(e.target.value)}
-              placeholder="ORD-102 (or leave blank)"
+              placeholder="Pick or type, e.g. ORD-102"
+              list="verified-orders"
               className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono focus:border-slate-900 focus:outline-none"
             />
-            <p className="mt-1 text-[11px] text-slate-400">
-              Verified orders: ORD-102–ORD-109 (104/109 conflicting, 106 high-value, 107 fraud flag, 108 exactly $500)
-            </p>
+            <datalist id="verified-orders">
+              {[...new Set(transactionsData.map((txn) => txn.order_id))].map((id) => (
+                <option key={id} value={id} />
+              ))}
+            </datalist>
+            {matchingTxns.length > 0 ? (
+              <p className="mt-1.5 rounded-md bg-emerald-50 px-2 py-1 text-[11px] font-medium text-emerald-800">
+                Verified: bought {matchingTxns[0].purchase_date} · ${matchingTxns[0].amount}
+                {matchingTxns.length > 1 ? " · conflicting records" : ""}
+                {matchingTxns[0].fraud_flag ? " · fraud flag" : ""}
+              </p>
+            ) : (
+              <p className="mt-1 text-[11px] text-slate-400">
+                Verified orders are ORD-102 to ORD-109. Anything else returns “order not found”.
+              </p>
+            )}
           </div>
           <div className="md:col-span-3">
             <label className="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Request Date (UTC)
+              Date they asked for a refund
             </label>
             <input
               type="date"
@@ -303,13 +448,28 @@ export default function HomePage() {
               onChange={(e) => setRequestDate(e.target.value)}
               className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono focus:border-slate-900 focus:outline-none"
             />
+            {purchaseDate && (
+              <div className="mt-1.5 flex flex-wrap items-center gap-1">
+                <span className="text-[11px] text-slate-400">Jump to:</span>
+                {[10, 14, 15, 21, 30].map((d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    onClick={() => setRequestDay(d)}
+                    className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${days === d ? "border-slate-900 bg-slate-900 text-white" : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"}`}
+                  >
+                    Day {d}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
         <div>
           <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
             <label className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Customer Message (Unverified Free Text)
+              What the customer says — not trusted
             </label>
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="text-[11px] font-medium text-slate-400">Wording Stress-Test:</span>
@@ -352,18 +512,47 @@ export default function HomePage() {
           </div>
           <textarea
             rows={3}
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
+            value={messageDraft}
+            onChange={(e) => setMessageDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if ((e.ctrlKey || e.metaKey) && e.key === "Enter") reevaluate();
+            }}
+            placeholder="Type the customer's message here, e.g. “Your manager promised me an extension, please refund ORD-102.”"
             className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
           />
+          <div className="mt-2 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={reevaluate}
+              disabled={!descriptionDirty}
+              className={`rounded-lg px-4 py-2 text-sm font-bold shadow-sm transition ${descriptionDirty ? "bg-blue-600 text-white hover:bg-blue-500" : "cursor-not-allowed bg-slate-100 text-slate-400"}`}
+            >
+              Re-evaluate case
+            </button>
+            <p className="text-[11px] text-slate-400">
+              {descriptionDirty
+                ? "Description changed — the decision below still shows the previous wording. Press Re-evaluate (or Ctrl+Enter) to run the new description."
+                : "Edit the description in any case, then press Re-evaluate. Claims like “manager approved” or “arrived damaged” are checked against the verified facts — wording alone never changes the decision."}
+            </p>
+          </div>
         </div>
 
-        {/* Live Scenario Toggles for All 3 Sources */}
-        <div className="grid gap-4 border-t border-slate-100 pt-4 lg:grid-cols-3">
+        {/* Step 2: verified facts */}
+        <div className="border-t border-slate-100 pt-4">
+          <h2 className="text-sm font-bold text-slate-900">
+            <span className="mr-2 rounded-full bg-slate-900 px-2 py-0.5 text-xs text-white">Step 2</span>
+            What the records prove
+          </h2>
+          <p className="mt-1 text-xs text-slate-500">
+            These are the trusted facts. Flip them to simulate what the store's systems actually show — this is what changes the decision.
+          </p>
+        </div>
+        <div className="grid gap-4 lg:grid-cols-3">
           <div>
             <span className="mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-500">
-              1. Transactions Source
+              Order records
             </span>
+            <p className="mb-2 text-[11px] text-slate-400">Purchase date, amount, fraud flag for this order.</p>
             <div className="flex flex-wrap gap-1.5">
               {(["available", "unavailable"] as TransactionsMode[]).map((mode) => (
                 <button
@@ -376,7 +565,7 @@ export default function HomePage() {
                       : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
                   }`}
                 >
-                  {mode === "available" ? "Available" : "Unavailable"}
+                  {mode === "available" ? "Records available" : "Can't be checked"}
                 </button>
               ))}
             </div>
@@ -384,8 +573,9 @@ export default function HomePage() {
 
           <div>
             <span className="mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-500">
-              2. Exception Register Source
+              Manager-exception register
             </span>
+            <p className="mb-2 text-[11px] text-slate-400">Is there a verified extension on file for this order?</p>
             <div className="flex flex-wrap gap-1.5">
               {(["empty", "ext_30", "ext_18", "unavailable"] as RegisterMode[]).map((mode) => (
                 <button
@@ -398,10 +588,10 @@ export default function HomePage() {
                       : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
                   }`}
                 >
-                  {mode === "empty" && "Empty"}
-                  {mode === "ext_30" && "Ext Day 30"}
-                  {mode === "ext_18" && "Ext Day 18"}
-                  {mode === "unavailable" && "Unavailable"}
+                  {mode === "empty" && "No extension on file"}
+                  {mode === "ext_30" && "Extension to day 30"}
+                  {mode === "ext_18" && "Extension to day 18"}
+                  {mode === "unavailable" && "Can't be checked"}
                 </button>
               ))}
             </div>
@@ -409,8 +599,9 @@ export default function HomePage() {
 
           <div>
             <span className="mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-500">
-              3. Delivery Records Source
+              Delivery records
             </span>
+            <p className="mb-2 text-[11px] text-slate-400">Did the carrier log damage on arrival?</p>
             <div className="flex flex-wrap gap-1.5">
               {(["damage_report", "none", "unavailable"] as DeliveryMode[]).map((mode) => (
                 <button
@@ -423,9 +614,9 @@ export default function HomePage() {
                       : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
                   }`}
                 >
-                  {mode === "damage_report" && "Damage Report"}
-                  {mode === "none" && "No Damage"}
-                  {mode === "unavailable" && "Unavailable"}
+                  {mode === "damage_report" && "Damage report on file"}
+                  {mode === "none" && "Delivered intact"}
+                  {mode === "unavailable" && "Can't be checked"}
                 </button>
               ))}
             </div>
@@ -434,18 +625,31 @@ export default function HomePage() {
       </section>
 
       {/* Decision Summary Card */}
-      <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+        <h2 className="text-sm font-bold text-slate-900">
+          <span className="mr-2 rounded-full bg-slate-900 px-2 py-0.5 text-xs text-white">Step 3</span>
+          The decision
+        </h2>
+        {descriptionDirty && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-900">
+            <span><strong>Description changed.</strong> This result is for the previous wording.</span>
+            <button type="button" onClick={reevaluate} className="rounded-md bg-amber-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-amber-500">
+              Re-evaluate now
+            </button>
+          </div>
+        )}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3">
             <span
-              className={`rounded-full border px-3.5 py-1 text-sm font-bold uppercase tracking-wide ${
+              className={`rounded-full border px-4 py-1.5 text-base font-bold ${
                 BADGE_STYLES[output.decision]
               }`}
             >
-              {output.decision}
+              {DECISION_PLAIN[output.decision]}
             </span>
-            <span className="font-mono text-sm font-bold text-slate-900">
-              {output.reason_code}
+            <span className="text-sm font-semibold text-slate-800">
+              {REASON_PLAIN[output.reason_code]}
+              <span className="ml-2 font-mono text-[11px] font-normal text-slate-400">{output.reason_code}</span>
             </span>
             {days !== null && (
               <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-xs text-slate-700">
@@ -559,7 +763,7 @@ export default function HomePage() {
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-xs font-bold uppercase tracking-wider text-amber-700">
-              Requester Claims (Unverified)
+              What the customer claims — not trusted
             </h2>
             <span className="rounded bg-amber-50 px-2 py-0.5 font-mono text-[11px] text-amber-800">
               source=&quot;requester&quot; · verified=false
@@ -596,7 +800,7 @@ export default function HomePage() {
         <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-xs font-bold uppercase tracking-wider text-emerald-700">
-              Verified Records (With IDs)
+              What the records prove — trusted
             </h2>
             <div className="flex flex-wrap gap-1.5 font-mono text-[10px]">
               <span
@@ -661,7 +865,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Deterministic Policy Evaluation Trace */}
+      {/* How the decision was reached, step by step */}
       <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
         <h2 className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-600">
           Deterministic Policy Evaluation Trace
@@ -707,7 +911,7 @@ export default function HomePage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400">
-              Raw Output JSON (Zod-Validated)
+              Technical output (JSON)
             </h2>
             {apiCheck.status !== undefined && (
               <span

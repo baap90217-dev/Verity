@@ -103,7 +103,7 @@ Evidence honesty rules: `REG-NONE` is cited only when the register was actually 
 
 ## Web Surfaces
 
-- `/` — Decision Workbench: 29 preset cases plus a Custom case option with editable case ID, free-text customer message, order ID, request date, live toggles for all three verified sources, refund-window timeline, step-by-step evaluation trace, claims vs verified facts, and live `POST /api/decide` verification with copyable JSON/curl. Results update as inputs change.
+- `/` — Guided workbench in three steps: (1) pick one of 29 preset cases or write a custom case (example cases, editable case name, order picker with verified purchase summary, day-jump shortcuts, free-text customer message), (2) set what the records prove via plain-language toggles for order records, exception register, and delivery records, (3) read the plain-English decision with refund-window timeline, claims vs verified facts, step-by-step trace, and live `POST /api/decide` verification with copyable JSON/curl. Results update as inputs change.
 - `/tests` — Paired test dashboard: live execution of all 29 catalog cases against `data/expected.json`, paired fact-flip and boundary/invariance highlight cards, outcome filters, expandable JSON per case.
 - `POST /api/decide` — the API contract above.
 

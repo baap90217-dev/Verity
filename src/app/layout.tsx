@@ -3,7 +3,7 @@ import Link from "next/link";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Verity — Claim-Verification Decision Engine",
+  title: "Verity — Refund claims, checked against verified records",
   description: "Deterministic refund decision engine for Northwind Retail"
 };
 
@@ -20,7 +20,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 </span>
                 <div className="leading-tight">
                   <div className="text-sm font-semibold text-slate-900">Northwind Retail</div>
-                  <div className="text-[11px] text-slate-500">Claim-Verification Decision Engine</div>
+                  <div className="text-[11px] text-slate-500">Refund claims, checked against verified records</div>
                 </div>
               </Link>
               <span className="hidden rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700 sm:inline-block">
@@ -32,13 +32,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 href="/"
                 className="rounded-lg px-3 py-1.5 text-slate-700 transition hover:bg-slate-100 hover:text-slate-950"
               >
-                Decision Workbench
+                Try a case
               </Link>
               <Link
                 href="/tests"
                 className="rounded-lg px-3 py-1.5 text-slate-700 transition hover:bg-slate-100 hover:text-slate-950"
               >
-                Paired Test Suite
+                All 29 cases
               </Link>
             </nav>
           </div>
