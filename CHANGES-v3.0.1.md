@@ -3,7 +3,7 @@
 Blockers
 - tsconfig.json: added "target": "ES2020" — production build now passes (was failing on matchAll iteration).
 - src/app/api/decide/route.ts: caller-supplied `body.sources` are ignored; verified records come only from the server-side data packet + documented scenario toggles. No-scenario requests still use server defaults.
-- next 14.2.25 -> 14.2.35 (security update), package-lock.json refreshed.
+- next 14.2.25 -> 14.2.35 (security), then 15.5.31 + React 19 for AWS Amplify adapter support (>=15.5.15), package-lock.json refreshed.
 
 Probe bugs
 - Invalid scenario modes are coerced to defaults instead of throwing and losing case_id.

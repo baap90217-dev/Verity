@@ -113,6 +113,6 @@ Vitest suite: **70 tests, all passing**, across paired/policy cases, the full 29
 
 ## Stack and Properties
 
-- Next.js 14.2.35 (App Router), React 18, TypeScript, Tailwind CSS, Zod, Vitest.
+- Next.js 15.5.31 (App Router), React 19, TypeScript, Tailwind CSS, Zod, Vitest.
 - Deterministic and offline by default: no external API keys, no network calls, all actions simulated. Optional LLM claim-extraction/explanation paths exist behind `LLM_EXTRACT=1` / `LLM_EXPLAIN=1` environment flags, are off by default, never receive verified records, never output a decision, and fall back to the deterministic path on any failure. The UI and API do not use them.
 - Fail-safe entry points never throw: malformed cases, unknown orders, unavailable sources, and invalid dates all return schema-valid `request_info`/`escalate` outputs with explicit flags.
